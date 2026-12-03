@@ -11,6 +11,7 @@ function App() {
   )
   const [holdingBacktick, setHoldingBacktick] = useState(false)
   const lastBacktickTime = useRef(0)
+  const lastDateTime = useRef(0)
 
   const textareaRef = useRef<HTMLTextAreaElement>(null)
   const overlayRef = useRef<HTMLDivElement>(null)
@@ -129,15 +130,23 @@ function App() {
       const textarea = textareaRef.current
       if (!textarea) return
 
+      // First press inserts the date; a quick second press appends the time
       const now = new Date()
-      const day = now.toLocaleDateString('en-US', { weekday: 'short' })
-      const month = now.getMonth() + 1
-      const date = now.getDate()
-      const hours = now.getHours()
-      const minutes = now.getMinutes().toString().padStart(2, '0')
-      const ampm = hours >= 12 ? 'pm' : 'am'
-      const hours12 = hours % 12 || 12
-      const stamp = `${day} ${month}/${date}, ${hours12}:${minutes}${ampm}`
+      let stamp: string
+      if (now.getTime() - lastDateTime.current < DOUBLE_TAP_MS) {
+        const hours = now.getHours()
+        const minutes = now.getMinutes().toString().padStart(2, '0')
+        const ampm = hours >= 12 ? 'pm' : 'am'
+        const hours12 = hours % 12 || 12
+        stamp = ` ${hours12}:${minutes}${ampm}`
+        lastDateTime.current = 0
+      } else {
+        const day = now.toLocaleDateString('en-US', { weekday: 'short' })
+        const month = now.getMonth() + 1
+        const date = now.getDate()
+        stamp = `${day} ${month}/${date}`
+        lastDateTime.current = now.getTime()
+      }
 
       const pos = textarea.selectionStart
       const newText = text.slice(0, pos) + stamp + text.slice(textarea.selectionEnd)
