@@ -2,6 +2,7 @@ import { useState, useRef, useEffect } from 'react'
 import { useLocalStorage } from '@uidotdev/usehooks'
 
 const DOUBLE_TAP_MS = 300
+const DATETIME_MS = 1000
 const OVERLAY_VISIBLE_INITIAL_VALUE: boolean = import.meta.env.VITE_NOTEPAD !== 'true';
 
 function App() {
@@ -133,7 +134,7 @@ function App() {
       // First press inserts the date; a quick second press appends the time
       const now = new Date()
       let stamp: string
-      if (now.getTime() - lastDateTime.current < DOUBLE_TAP_MS) {
+      if (now.getTime() - lastDateTime.current < DATETIME_MS) {
         const hours = now.getHours()
         const minutes = now.getMinutes().toString().padStart(2, '0')
         const ampm = hours >= 12 ? 'pm' : 'am'
